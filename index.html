@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gegl-adjustments: Selective Color, Black &amp; White, Blend If and Luminosity Masks for GIMP 3</title>
+<meta name="description" content="Four classic photo adjustments as non-destructive GEGL filters for GIMP 3: Selective Color, Black &amp; White, Blend If and Luminosity Mask, plus a plug-in that makes the standard set of luminosity mask channels. LGPL-3.0-or-later.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="gegl-adjustments for GIMP 3">
+<meta property="og:description" content="Selective Color, Black &amp; White, Blend If and Luminosity Mask as non-destructive GEGL filters under Colors in GIMP 3.">
+<meta property="og:url" content="https://sandbranch.github.io/gegl-adjustments/">
+<meta property="og:image" content="https://sandbranch.github.io/gegl-adjustments/img/selective-color.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="860">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="banner">
+  <p class="name">g e g l &nbsp;&middot;&nbsp; a d j u s t m e n t s</p>
+  <p class="second">four adjustments as non-destructive GEGL filters for GIMP 3</p>
+  <hr>
+  <nav class="links" aria-label="On this page">
+    <a href="#selective-color">selective color</a>
+    <a href="#black-and-white">black &amp; white</a>
+    <a href="#blend-if">blend if</a>
+    <a href="#luminosity-mask">luminosity masks</a>
+    <a href="#get-it">get it</a>
+    <a href="#lineage">lineage</a>
+  </nav>
+  <div class="wedge" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+
+<main>
+
+<section class="opening">
+  <figure class="plate wide">
+    <div class="mat"><img src="img/selective-color.png" width="1280" height="860" alt="GIMP with the Selective Color dialog in split view: Blues with cyan +50 % and black +40 %; the right half of the sky is a deeper, greener blue"></div>
+    <figcaption><span class="no">Plate 1</span> Selective Color in split view: Blues with cyan +50 % and black +40 %.</figcaption>
+  </figure>
+
+  <div class="text">
+    <p class="lede">Four of Photoshop's adjustments as GEGL operations for GIMP 3, each a
+    non-destructive filter under <b>Colors</b>: live preview, split view, editable
+    later in the layer's effects, kept in XCF files. They carry the names
+    people already search for.</p>
+
+    <ul class="four">
+      <li><a href="#selective-color">Selective Color</a> <code>adj:selective-color</code>
+        cyan, magenta, yellow and black in reds, yellows, greens, cyans, blues,
+        magentas, whites, neutrals and blacks, Relative or Absolute, with the
+        formulas reverse engineered from Photoshop.</li>
+      <li><a href="#black-and-white">Black &amp; White</a> <code>adj:black-and-white</code>
+        gray with a weight for each of six hues, Photoshop's defaults, presets,
+        and a tint.</li>
+      <li><a href="#blend-if">Blend If</a> <code>adj:blend-if</code>
+        the "This Layer" half of the Blending Options: pixels become transparent
+        by their own gray, red, green or blue value, with split sliders for soft edges.</li>
+      <li><a href="#luminosity-mask">Luminosity Mask</a> <code>adj:luminosity-mask</code>
+        Lights, Darks and Midtones 1 to 5 as in Tony Kuyper's luminosity masks,
+        tonal (zone), saturation and hue ranges with a feather; as a gray image,
+        as the layer's transparency, or live on a channel.</li>
+    </ul>
+    <p>And a small plug-in, <b>Colors &gt; Create Luminosity Masks</b>, that makes
+    the standard set of mask channels.</p>
+    <p>They work on any image precision (8, 16 and 32 bit integer, half, float,
+    double, linear or perceptual) and on grayscale images, and leave alpha as it
+    is, except Blend If and the transparency output of the masks, whose job is alpha.</p>
+  </div>
+</section>
+
+<section class="aside-plate">
+  <figure class="plate small">
+    <div class="mat"><img src="img/colors-menu.png" width="1280" height="860" loading="lazy" alt="GIMP's Colors menu open, with the four filters listed in it"></div>
+    <figcaption><span class="no">Plate 2</span> All four are in the Colors menu.</figcaption>
+  </figure>
+  <div class="text">
+    <h2 class="tutorialtitle">The gap they fill</h2>
+    <p>GIMP issue <a href="https://gitlab.gnome.org/GNOME/gimp/-/work_items/15505">#15505</a>
+    (importing PSD adjustment layers as GEGL filters) says of Selective Color
+    "Not sure what the equivalent GEGL filter(s) would be", and draft MR
+    <a href="https://gitlab.gnome.org/GNOME/gimp/-/merge_requests/2598">!2598</a>
+    maps Black &amp; White to "similar GEGL operations" only.</p>
+    <p>None of the four existed in GEGL or GIMP 3.2.6 when this was checked
+    (2026-09-27): not in GEGL master and its workshop, not among the 259
+    operations GIMP ships with, and not among the 473 third-party operations
+    installed on the machine of this work. GIMP 3.2's PSD import knows the
+    <code>selc</code> and <code>blwh</code> adjustment layer keys but does
+    not convert them, and skips the layer blending ranges Blend If is stored in.</p>
+    <p>They are LGPL-3.0-or-later, like GEGL, so that they can be offered
+    upstream to GEGL together, as <code>gegl:selective-color</code> and so on.</p>
+  </div>
+</section>
+
+<section id="selective-color" class="filter">
+  <h2 class="tutorialtitle"><span class="roman">I</span> Selective Color</h2>
+  <div class="text">
+    <p><b>Colors</b> chooses which family's four sliders the dialog shows; every
+    family's settings apply at once. <b>Cyan</b>, <b>Magenta</b>, <b>Yellow</b>
+    and <b>Black</b> go from -100 to +100 %. <b>Method</b>: Relative (the default)
+    changes an ink in proportion to how much of it a color has, so adding cyan to
+    pure red, which has none, leaves it as it is; Absolute adds the same amount to
+    every color of the family.</p>
+    <p>The formulas are the ones Cl&eacute;ment B&oelig;sch reverse engineered by
+    hand, one sampled pixel and many slider positions at a time, and published in
+    <a href="http://blog.pkh.me/p/22-understanding-selective-coloring-in-adobe-photoshop.html">"Understanding selective coloring in Adobe Photoshop"</a>
+    (2017), implemented in FFmpeg's <code>vf_selectivecolor.c</code>. The code
+    here is written for this operation, in floating point. For a pixel with
+    channels in 0 to 1, and max, mid and min its largest, middle and smallest
+    channel, each family has a weight:</p>
+  </div>
+  <table class="ledger">
+    <thead><tr><th>Family</th><th>The pixel is in it when</th><th>Weight</th></tr></thead>
+    <tbody>
+      <tr><td>Reds, Greens, Blues</td><td>red, green or blue is the largest</td><td><code>max - mid</code></td></tr>
+      <tr><td>Cyans, Magentas, Yellows</td><td>red, green or blue is the smallest</td><td><code>mid - min</code></td></tr>
+      <tr><td>Whites</td><td>min &gt; 1/2</td><td><code>2 min - 1</code></td></tr>
+      <tr><td>Blacks</td><td>max &lt; 1/2</td><td><code>1 - 2 max</code></td></tr>
+      <tr><td>Neutrals</td><td>always</td><td><code>1 - |max - 1/2| - |min - 1/2|</code></td></tr>
+    </tbody>
+  </table>
+  <div class="text">
+    <p><span class="ink c">Cyan</span> acts on red, <span class="ink m">magenta</span>
+    on green, <span class="ink y">yellow</span> on blue. With a family's ink slider
+    <var>a</var> and <span class="ink k">black</span> slider <var>k</var>, a channel
+    <var>v</var> changes by</p>
+    <pre class="formula">weight &times; clamp(((-1 - a) k - a) m, -v, 1 - v)
+
+m = 1 for Absolute, m = 1 - v for Relative</pre>
+    <p>and the changes of all families add up. It matches B&oelig;sch's own
+    Photoshop measurements (the pixel 180, 100, 50 with Reds: every value in his
+    post), the formulas in double precision (3e-7), and FFmpeg's
+    <code>selectivecolor</code> filter (identical with one family at 8 bits, at
+    most 2 codes apart with all nine, because FFmpeg rounds each family's change
+    before adding them). It is not compared with Photoshop itself here.</p>
+  </div>
+</section>
+
+<section id="black-and-white" class="filter">
+  <h2 class="tutorialtitle"><span class="roman">II</span> Black &amp; White</h2>
+  <figure class="plate wide">
+    <div class="mat"><img src="img/black-and-white.png" width="1280" height="860" loading="lazy" alt="Black &amp; White dialog with the Red filter preset and the tint on: the landscape in warm sepia grays"></div>
+    <figcaption><span class="no">Plate 3</span> Black &amp; White with the Red filter preset and the default tint.</figcaption>
+  </figure>
+  <div class="text">
+    <p><b>Reds</b>, <b>Yellows</b>, <b>Greens</b>, <b>Cyans</b>, <b>Blues</b> and
+    <b>Magentas</b> go from -200 to +300 %, with Photoshop's defaults 40, 60, 40,
+    60, 20 and 80. The gray is the formula Mark Ransom published on
+    <a href="https://stackoverflow.com/a/55233732">Stack Overflow</a> (2019), which
+    Graphite's <code>black_and_white</code> node uses too: the smallest channel is
+    gray and stays, what lies above it is a secondary color and a primary, and
+    each slider weighs only its own part. So each slider acts only on colors of
+    its own hue, and grays stay gray whatever the sliders.</p>
+    <p><b>Tint</b> gives the gray the tint color's hue and saturation the way the
+    Luminosity blend mode of the
+    <a href="https://www.w3.org/TR/compositing-1/#blendingnonseparable">W3C Compositing and Blending</a>
+    specification does. The default tint #e1d3b3 is Graphite's default; it is the
+    warm paper tone you see in the margins of this page.</p>
+    <p><b>Preset</b>: Custom uses the sliders. Default is Photoshop's default mix.
+    The others are this filter's own mixes, named after the color filters used
+    with black and white film (Red, Orange, Yellow, Green and Blue filter, High
+    contrast red and blue, Infrared look, Lighter, Darker) plus Darkest channel and
+    Brightest channel. Photoshop's own preset values are not published, and the
+    values found online disagree, so they are not copied.</p>
+  </div>
+  <figure class="plate small">
+    <div class="mat"><img src="img/black-and-white-presets.png" width="1280" height="860" loading="lazy" alt="The Preset list of the Black &amp; White dialog opened"></div>
+    <figcaption><span class="no">Plate 4</span> The presets.</figcaption>
+  </figure>
+</section>
+
+<section id="blend-if" class="filter">
+  <h2 class="tutorialtitle"><span class="roman">III</span> Blend If</h2>
+  <figure class="plate wide">
+    <div class="mat"><img src="img/blend-if.png" width="1280" height="860" loading="lazy" alt="Blend If dialog with the gray black slider split at 59 and 149: the dark ground and the roof fade to the transparency checkerboard"></div>
+    <figcaption><span class="no">Plate 5</span> Blend If with the gray black slider split: the dark parts fade out.</figcaption>
+  </figure>
+  <div class="text">
+    <p><b>Blend If</b> chooses whose sliders the dialog shows: Gray, Red, Green or
+    Blue. All four apply, and their factors multiply the pixel's alpha. Each has
+    four values on the 0 to 255 scale, in the order of the PSD file's layer
+    blending ranges: <b>Black: hidden below</b> and <b>Black: fully shown from</b>
+    (the two halves of a split black slider), <b>White: fully shown up to</b> and
+    <b>White: hidden above</b>. Between the halves pixels fade, linearly (the
+    default) or along a smooth curve.</p>
+    <p>The colors are left as they are, so the filter stays non-destructive; on a
+    layer without alpha the hidden pixels show what lies below while the filter
+    is live, and GIMP adds an alpha channel when you merge it.</p>
+    <p class="note"><b>Not included: the "Underlying Layer" sliders.</b> They need
+    the image below the layer, which a GIMP 3.2 filter does not see
+    (<a href="https://gitlab.gnome.org/GNOME/gimp/-/work_items/11904">#11904</a>).
+    What works today: put the layer and a copy of what lies below in a layer group,
+    or use a luminosity mask of the lower layer as the upper layer's mask.</p>
+  </div>
+</section>
+
+<section id="luminosity-mask" class="filter">
+  <h2 class="tutorialtitle"><span class="roman">IV</span> Luminosity Mask</h2>
+  <figure class="plate wide">
+    <div class="mat"><img src="img/luminosity-mask.png" width="1280" height="860" loading="lazy" alt="Luminosity Mask dialog set to Midtones, Level 2, TK series: the landscape as a soft gray mask, the white sun black"></div>
+    <figcaption><span class="no">Plate 6</span> Midtones 2 as a gray image.</figcaption>
+  </figure>
+  <div class="text">
+    <p><b>Mask</b>: Lights, Darks or Midtones, each with a <b>Level</b> of 1 to 5,
+    a tonal range (zone), a saturation range or a hue range. The default series
+    is Tony Kuyper's recipe. In his original tutorial
+    (<a href="https://goodlight.us/writing/luminositymasks/luminositymasks-5.html">"Different Masks for Different Tones"</a>, 2006)
+    "Light Lights" is "Lights" intersected with itself, "Bright Lights" is
+    "Light Lights" intersected with itself, and so on; the Darks are the inverted
+    Lights, narrowed the same way; the Midtones are the whole image with a Lights
+    and a Darks mask subtracted. His
+    <a href="https://tonykuyper.wordpress.com/2015/02/28/how-to-make-16-bit-luminosity-masks/">16-bit version</a>
+    (2015) does the same with Multiply. So Lights 2 is L &times; L, and Midtones 1
+    is L (1 - L).</p>
+    <p>The chart below is that recipe worked out: each cell is painted with the
+    mask's value as a gray, as a channel shows it, for eleven steps of luminosity L
+    (with the value on the 0 to 255 scale under it). Watch the Lights narrow
+    toward white, the Darks toward black, and the Midtones open up.</p>
+  </div>
+
+  <figure class="chartwrap">
+<!-- CHART: output of tools/mask-chart.py -->
+<table class="chart">
+<thead><tr><th scope="col">L</th><th scope="col">0.0<span>0</span></th><th scope="col">0.1<span>26</span></th><th scope="col">0.2<span>51</span></th><th scope="col">0.3<span>76</span></th><th scope="col">0.4<span>102</span></th><th scope="col">0.5<span>128</span></th><th scope="col">0.6<span>153</span></th><th scope="col">0.7<span>178</span></th><th scope="col">0.8<span>204</span></th><th scope="col">0.9<span>230</span></th><th scope="col">1.0<span>255</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">Lights 1</th><td style="background:rgb(0,0,0);color:#ddd" title="Lights 1 at L = 0.0: 0.000">0.00</td><td style="background:rgb(26,26,26);color:#ddd" title="Lights 1 at L = 0.1: 0.100">0.10</td><td style="background:rgb(51,51,51);color:#ddd" title="Lights 1 at L = 0.2: 0.200">0.20</td><td style="background:rgb(76,76,76);color:#ddd" title="Lights 1 at L = 0.3: 0.300">0.30</td><td style="background:rgb(102,102,102);color:#ddd" title="Lights 1 at L = 0.4: 0.400">0.40</td><td style="background:rgb(128,128,128);color:#111" title="Lights 1 at L = 0.5: 0.500">0.50</td><td style="background:rgb(153,153,153);color:#111" title="Lights 1 at L = 0.6: 0.600">0.60</td><td style="background:rgb(178,178,178);color:#111" title="Lights 1 at L = 0.7: 0.700">0.70</td><td style="background:rgb(204,204,204);color:#111" title="Lights 1 at L = 0.8: 0.800">0.80</td><td style="background:rgb(230,230,230);color:#111" title="Lights 1 at L = 0.9: 0.900">0.90</td><td style="background:rgb(255,255,255);color:#111" title="Lights 1 at L = 1.0: 1.000">1.00</td></tr>
+<tr><th scope="row">Lights 2</th><td style="background:rgb(0,0,0);color:#ddd" title="Lights 2 at L = 0.0: 0.000">0.00</td><td style="background:rgb(3,3,3);color:#ddd" title="Lights 2 at L = 0.1: 0.010">0.01</td><td style="background:rgb(10,10,10);color:#ddd" title="Lights 2 at L = 0.2: 0.040">0.04</td><td style="background:rgb(23,23,23);color:#ddd" title="Lights 2 at L = 0.3: 0.090">0.09</td><td style="background:rgb(41,41,41);color:#ddd" title="Lights 2 at L = 0.4: 0.160">0.16</td><td style="background:rgb(64,64,64);color:#ddd" title="Lights 2 at L = 0.5: 0.250">0.25</td><td style="background:rgb(92,92,92);color:#ddd" title="Lights 2 at L = 0.6: 0.360">0.36</td><td style="background:rgb(125,125,125);color:#111" title="Lights 2 at L = 0.7: 0.490">0.49</td><td style="background:rgb(163,163,163);color:#111" title="Lights 2 at L = 0.8: 0.640">0.64</td><td style="background:rgb(207,207,207);color:#111" title="Lights 2 at L = 0.9: 0.810">0.81</td><td style="background:rgb(255,255,255);color:#111" title="Lights 2 at L = 1.0: 1.000">1.00</td></tr>
+<tr><th scope="row">Lights 3</th><td style="background:rgb(0,0,0);color:#ddd" title="Lights 3 at L = 0.0: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 3 at L = 0.1: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 3 at L = 0.2: 0.002">0.00</td><td style="background:rgb(2,2,2);color:#ddd" title="Lights 3 at L = 0.3: 0.008">0.01</td><td style="background:rgb(7,7,7);color:#ddd" title="Lights 3 at L = 0.4: 0.026">0.03</td><td style="background:rgb(16,16,16);color:#ddd" title="Lights 3 at L = 0.5: 0.062">0.06</td><td style="background:rgb(33,33,33);color:#ddd" title="Lights 3 at L = 0.6: 0.130">0.13</td><td style="background:rgb(61,61,61);color:#ddd" title="Lights 3 at L = 0.7: 0.240">0.24</td><td style="background:rgb(104,104,104);color:#ddd" title="Lights 3 at L = 0.8: 0.410">0.41</td><td style="background:rgb(167,167,167);color:#111" title="Lights 3 at L = 0.9: 0.656">0.66</td><td style="background:rgb(255,255,255);color:#111" title="Lights 3 at L = 1.0: 1.000">1.00</td></tr>
+<tr><th scope="row">Lights 4</th><td style="background:rgb(0,0,0);color:#ddd" title="Lights 4 at L = 0.0: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 4 at L = 0.1: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 4 at L = 0.2: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 4 at L = 0.3: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 4 at L = 0.4: 0.001">0.00</td><td style="background:rgb(1,1,1);color:#ddd" title="Lights 4 at L = 0.5: 0.004">0.00</td><td style="background:rgb(4,4,4);color:#ddd" title="Lights 4 at L = 0.6: 0.017">0.02</td><td style="background:rgb(15,15,15);color:#ddd" title="Lights 4 at L = 0.7: 0.058">0.06</td><td style="background:rgb(43,43,43);color:#ddd" title="Lights 4 at L = 0.8: 0.168">0.17</td><td style="background:rgb(110,110,110);color:#ddd" title="Lights 4 at L = 0.9: 0.430">0.43</td><td style="background:rgb(255,255,255);color:#111" title="Lights 4 at L = 1.0: 1.000">1.00</td></tr>
+<tr><th scope="row">Lights 5</th><td style="background:rgb(0,0,0);color:#ddd" title="Lights 5 at L = 0.0: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 5 at L = 0.1: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 5 at L = 0.2: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 5 at L = 0.3: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 5 at L = 0.4: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 5 at L = 0.5: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Lights 5 at L = 0.6: 0.000">0.00</td><td style="background:rgb(1,1,1);color:#ddd" title="Lights 5 at L = 0.7: 0.003">0.00</td><td style="background:rgb(7,7,7);color:#ddd" title="Lights 5 at L = 0.8: 0.028">0.03</td><td style="background:rgb(47,47,47);color:#ddd" title="Lights 5 at L = 0.9: 0.185">0.19</td><td style="background:rgb(255,255,255);color:#111" title="Lights 5 at L = 1.0: 1.000">1.00</td></tr>
+<tr><th scope="row">Darks 1</th><td style="background:rgb(255,255,255);color:#111" title="Darks 1 at L = 0.0: 1.000">1.00</td><td style="background:rgb(230,230,230);color:#111" title="Darks 1 at L = 0.1: 0.900">0.90</td><td style="background:rgb(204,204,204);color:#111" title="Darks 1 at L = 0.2: 0.800">0.80</td><td style="background:rgb(178,178,178);color:#111" title="Darks 1 at L = 0.3: 0.700">0.70</td><td style="background:rgb(153,153,153);color:#111" title="Darks 1 at L = 0.4: 0.600">0.60</td><td style="background:rgb(128,128,128);color:#111" title="Darks 1 at L = 0.5: 0.500">0.50</td><td style="background:rgb(102,102,102);color:#ddd" title="Darks 1 at L = 0.6: 0.400">0.40</td><td style="background:rgb(77,77,77);color:#ddd" title="Darks 1 at L = 0.7: 0.300">0.30</td><td style="background:rgb(51,51,51);color:#ddd" title="Darks 1 at L = 0.8: 0.200">0.20</td><td style="background:rgb(25,25,25);color:#ddd" title="Darks 1 at L = 0.9: 0.100">0.10</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 1 at L = 1.0: 0.000">0.00</td></tr>
+<tr><th scope="row">Darks 2</th><td style="background:rgb(255,255,255);color:#111" title="Darks 2 at L = 0.0: 1.000">1.00</td><td style="background:rgb(207,207,207);color:#111" title="Darks 2 at L = 0.1: 0.810">0.81</td><td style="background:rgb(163,163,163);color:#111" title="Darks 2 at L = 0.2: 0.640">0.64</td><td style="background:rgb(125,125,125);color:#111" title="Darks 2 at L = 0.3: 0.490">0.49</td><td style="background:rgb(92,92,92);color:#ddd" title="Darks 2 at L = 0.4: 0.360">0.36</td><td style="background:rgb(64,64,64);color:#ddd" title="Darks 2 at L = 0.5: 0.250">0.25</td><td style="background:rgb(41,41,41);color:#ddd" title="Darks 2 at L = 0.6: 0.160">0.16</td><td style="background:rgb(23,23,23);color:#ddd" title="Darks 2 at L = 0.7: 0.090">0.09</td><td style="background:rgb(10,10,10);color:#ddd" title="Darks 2 at L = 0.8: 0.040">0.04</td><td style="background:rgb(3,3,3);color:#ddd" title="Darks 2 at L = 0.9: 0.010">0.01</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 2 at L = 1.0: 0.000">0.00</td></tr>
+<tr><th scope="row">Darks 3</th><td style="background:rgb(255,255,255);color:#111" title="Darks 3 at L = 0.0: 1.000">1.00</td><td style="background:rgb(167,167,167);color:#111" title="Darks 3 at L = 0.1: 0.656">0.66</td><td style="background:rgb(104,104,104);color:#ddd" title="Darks 3 at L = 0.2: 0.410">0.41</td><td style="background:rgb(61,61,61);color:#ddd" title="Darks 3 at L = 0.3: 0.240">0.24</td><td style="background:rgb(33,33,33);color:#ddd" title="Darks 3 at L = 0.4: 0.130">0.13</td><td style="background:rgb(16,16,16);color:#ddd" title="Darks 3 at L = 0.5: 0.062">0.06</td><td style="background:rgb(7,7,7);color:#ddd" title="Darks 3 at L = 0.6: 0.026">0.03</td><td style="background:rgb(2,2,2);color:#ddd" title="Darks 3 at L = 0.7: 0.008">0.01</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 3 at L = 0.8: 0.002">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 3 at L = 0.9: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 3 at L = 1.0: 0.000">0.00</td></tr>
+<tr><th scope="row">Darks 4</th><td style="background:rgb(255,255,255);color:#111" title="Darks 4 at L = 0.0: 1.000">1.00</td><td style="background:rgb(110,110,110);color:#ddd" title="Darks 4 at L = 0.1: 0.430">0.43</td><td style="background:rgb(43,43,43);color:#ddd" title="Darks 4 at L = 0.2: 0.168">0.17</td><td style="background:rgb(15,15,15);color:#ddd" title="Darks 4 at L = 0.3: 0.058">0.06</td><td style="background:rgb(4,4,4);color:#ddd" title="Darks 4 at L = 0.4: 0.017">0.02</td><td style="background:rgb(1,1,1);color:#ddd" title="Darks 4 at L = 0.5: 0.004">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 4 at L = 0.6: 0.001">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 4 at L = 0.7: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 4 at L = 0.8: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 4 at L = 0.9: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 4 at L = 1.0: 0.000">0.00</td></tr>
+<tr><th scope="row">Darks 5</th><td style="background:rgb(255,255,255);color:#111" title="Darks 5 at L = 0.0: 1.000">1.00</td><td style="background:rgb(47,47,47);color:#ddd" title="Darks 5 at L = 0.1: 0.185">0.19</td><td style="background:rgb(7,7,7);color:#ddd" title="Darks 5 at L = 0.2: 0.028">0.03</td><td style="background:rgb(1,1,1);color:#ddd" title="Darks 5 at L = 0.3: 0.003">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 5 at L = 0.4: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 5 at L = 0.5: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 5 at L = 0.6: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 5 at L = 0.7: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 5 at L = 0.8: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 5 at L = 0.9: 0.000">0.00</td><td style="background:rgb(0,0,0);color:#ddd" title="Darks 5 at L = 1.0: 0.000">0.00</td></tr>
+<tr><th scope="row">Midtones 1</th><td style="background:rgb(0,0,0);color:#ddd" title="Midtones 1 at L = 0.0: 0.000">0.00</td><td style="background:rgb(23,23,23);color:#ddd" title="Midtones 1 at L = 0.1: 0.090">0.09</td><td style="background:rgb(41,41,41);color:#ddd" title="Midtones 1 at L = 0.2: 0.160">0.16</td><td style="background:rgb(54,54,54);color:#ddd" title="Midtones 1 at L = 0.3: 0.210">0.21</td><td style="background:rgb(61,61,61);color:#ddd" title="Midtones 1 at L = 0.4: 0.240">0.24</td><td style="background:rgb(64,64,64);color:#ddd" title="Midtones 1 at L = 0.5: 0.250">0.25</td><td style="background:rgb(61,61,61);color:#ddd" title="Midtones 1 at L = 0.6: 0.240">0.24</td><td style="background:rgb(54,54,54);color:#ddd" title="Midtones 1 at L = 0.7: 0.210">0.21</td><td style="background:rgb(41,41,41);color:#ddd" title="Midtones 1 at L = 0.8: 0.160">0.16</td><td style="background:rgb(23,23,23);color:#ddd" title="Midtones 1 at L = 0.9: 0.090">0.09</td><td style="background:rgb(0,0,0);color:#ddd" title="Midtones 1 at L = 1.0: 0.000">0.00</td></tr>
+<tr><th scope="row">Midtones 2</th><td style="background:rgb(0,0,0);color:#ddd" title="Midtones 2 at L = 0.0: 0.000">0.00</td><td style="background:rgb(48,48,48);color:#ddd" title="Midtones 2 at L = 0.1: 0.188">0.19</td><td style="background:rgb(88,88,88);color:#ddd" title="Midtones 2 at L = 0.2: 0.346">0.35</td><td style="background:rgb(118,118,118);color:#ddd" title="Midtones 2 at L = 0.3: 0.464">0.46</td><td style="background:rgb(137,137,137);color:#111" title="Midtones 2 at L = 0.4: 0.538">0.54</td><td style="background:rgb(143,143,143);color:#111" title="Midtones 2 at L = 0.5: 0.562">0.56</td><td style="background:rgb(137,137,137);color:#111" title="Midtones 2 at L = 0.6: 0.538">0.54</td><td style="background:rgb(118,118,118);color:#ddd" title="Midtones 2 at L = 0.7: 0.464">0.46</td><td style="background:rgb(88,88,88);color:#ddd" title="Midtones 2 at L = 0.8: 0.346">0.35</td><td style="background:rgb(48,48,48);color:#ddd" title="Midtones 2 at L = 0.9: 0.188">0.19</td><td style="background:rgb(0,0,0);color:#ddd" title="Midtones 2 at L = 1.0: 0.000">0.00</td></tr>
+<tr><th scope="row">Midtones 3</th><td style="background:rgb(0,0,0);color:#ddd" title="Midtones 3 at L = 0.0: 0.000">0.00</td><td style="background:rgb(88,88,88);color:#ddd" title="Midtones 3 at L = 0.1: 0.344">0.34</td><td style="background:rgb(150,150,150);color:#111" title="Midtones 3 at L = 0.2: 0.589">0.59</td><td style="background:rgb(192,192,192);color:#111" title="Midtones 3 at L = 0.3: 0.754">0.75</td><td style="background:rgb(216,216,216);color:#111" title="Midtones 3 at L = 0.4: 0.848">0.85</td><td style="background:rgb(224,224,224);color:#111" title="Midtones 3 at L = 0.5: 0.879">0.88</td><td style="background:rgb(216,216,216);color:#111" title="Midtones 3 at L = 0.6: 0.848">0.85</td><td style="background:rgb(192,192,192);color:#111" title="Midtones 3 at L = 0.7: 0.754">0.75</td><td style="background:rgb(150,150,150);color:#111" title="Midtones 3 at L = 0.8: 0.589">0.59</td><td style="background:rgb(88,88,88);color:#ddd" title="Midtones 3 at L = 0.9: 0.344">0.34</td><td style="background:rgb(0,0,0);color:#ddd" title="Midtones 3 at L = 1.0: 0.000">0.00</td></tr>
+<tr><th scope="row">Midtones 4</th><td style="background:rgb(0,0,0);color:#ddd" title="Midtones 4 at L = 0.0: 0.000">0.00</td><td style="background:rgb(145,145,145);color:#111" title="Midtones 4 at L = 0.1: 0.570">0.57</td><td style="background:rgb(212,212,212);color:#111" title="Midtones 4 at L = 0.2: 0.832">0.83</td><td style="background:rgb(240,240,240);color:#111" title="Midtones 4 at L = 0.3: 0.942">0.94</td><td style="background:rgb(251,251,251);color:#111" title="Midtones 4 at L = 0.4: 0.983">0.98</td><td style="background:rgb(253,253,253);color:#111" title="Midtones 4 at L = 0.5: 0.992">0.99</td><td style="background:rgb(251,251,251);color:#111" title="Midtones 4 at L = 0.6: 0.983">0.98</td><td style="background:rgb(240,240,240);color:#111" title="Midtones 4 at L = 0.7: 0.942">0.94</td><td style="background:rgb(212,212,212);color:#111" title="Midtones 4 at L = 0.8: 0.832">0.83</td><td style="background:rgb(145,145,145);color:#111" title="Midtones 4 at L = 0.9: 0.570">0.57</td><td style="background:rgb(0,0,0);color:#ddd" title="Midtones 4 at L = 1.0: 0.000">0.00</td></tr>
+<tr><th scope="row">Midtones 5</th><td style="background:rgb(0,0,0);color:#ddd" title="Midtones 5 at L = 0.0: 0.000">0.00</td><td style="background:rgb(208,208,208);color:#111" title="Midtones 5 at L = 0.1: 0.815">0.81</td><td style="background:rgb(248,248,248);color:#111" title="Midtones 5 at L = 0.2: 0.972">0.97</td><td style="background:rgb(254,254,254);color:#111" title="Midtones 5 at L = 0.3: 0.997">1.00</td><td style="background:rgb(255,255,255);color:#111" title="Midtones 5 at L = 0.4: 1.000">1.00</td><td style="background:rgb(255,255,255);color:#111" title="Midtones 5 at L = 0.5: 1.000">1.00</td><td style="background:rgb(255,255,255);color:#111" title="Midtones 5 at L = 0.6: 1.000">1.00</td><td style="background:rgb(254,254,254);color:#111" title="Midtones 5 at L = 0.7: 0.997">1.00</td><td style="background:rgb(248,248,248);color:#111" title="Midtones 5 at L = 0.8: 0.972">0.97</td><td style="background:rgb(208,208,208);color:#111" title="Midtones 5 at L = 0.9: 0.815">0.81</td><td style="background:rgb(0,0,0);color:#ddd" title="Midtones 5 at L = 1.0: 0.000">0.00</td></tr>
+</tbody>
+</table>
+<!-- /CHART -->
+    <figcaption>TK series: Lights n = Lights (n-1) squared, Darks the same of 1 - L, Midtones n = (1 - Lights n)(1 - Darks n). Computed from the README's formulas by <a href="tools/mask-chart.py">tools/mask-chart.py</a>.</figcaption>
+  </figure>
+
+  <div class="text">
+    <p>A <b>Powers</b> series (L<sup>n</sup>, each level intersected once more with
+    Lights 1) is there too, the other definition in use, as
+    <a href="https://toddmarsh.com/luminosity-masks-photoshop-tonal-selection/">Todd Marsh describes it</a>.
+    <b>From</b>, <b>To</b> and <b>Feather</b> give a tonal range on the 0 to 255
+    scale, a saturation range, or a hue range around the circle, weighted by the
+    saturation so that grays are not selected. <b>Luminosity</b>: Photoshop Gray
+    (0.3 R + 0.59 G + 0.11 B), the luminance of the image's color space, or CIE L*.
+    <b>Output</b>: a gray mask, or the image with the mask as its transparency.</p>
+
+    <h3>Live masks on channels</h3>
+    <p>GIMP 3.2 keeps filters live on channels, so a luminosity mask can stay
+    editable: make a channel with the image's gray, select it in the Channels dock,
+    open Colors &gt; Luminosity Mask, choose the mask and level, OK. The channel
+    shows the filter (fx), it is kept in the XCF, and you change it later from the
+    fx menu. Then Channel to Selection, or a layer mask from the channel.
+    (GIMP 3.2 does not keep filters live on layer masks.)</p>
+  </div>
+  <figure class="plate wide">
+    <div class="mat"><img src="img/luminosity-mask-on-a-channel.png" width="1280" height="860" loading="lazy" alt="GIMP's Channels dock with a channel that carries the Luminosity Mask filter live"></div>
+    <figcaption><span class="no">Plate 7</span> Luminosity Mask applied live to a channel.</figcaption>
+  </figure>
+
+  <div class="text">
+    <h3>Create Luminosity Masks</h3>
+    <p><b>Colors &gt; Create Luminosity Masks</b> makes Lights, Darks and Midtones
+    1 to 5 (or fewer) as channels from the visible image or the selected layer,
+    with the TK or the Powers series and the luminosity of your choice, computed
+    with the operation: 15 channels of a 6000 &times; 4000 image in 4 seconds. The
+    channels hold the masks' values rather than live filters, because GIMP 3.2's
+    PDB refuses non-destructive filters on channels to plug-ins.</p>
+  </div>
+  <div class="pair">
+    <figure class="plate">
+      <div class="mat"><img src="img/create-luminosity-masks.png" width="1280" height="860" loading="lazy" alt="The Create Luminosity Masks dialog"></div>
+      <figcaption><span class="no">Plate 8</span> Create Luminosity Masks.</figcaption>
+    </figure>
+    <figure class="plate">
+      <div class="mat"><img src="img/luminosity-mask-channels.png" width="1280" height="860" loading="lazy" alt="The Channels dock listing Lights 1 to 5, Darks 1 to 5 and Midtones 1 to 5"></div>
+      <figcaption><span class="no">Plate 9</span> The channels it makes.</figcaption>
+    </figure>
+  </div>
+  <div class="text">
+    <p>For one-off masks there is another good GIMP 3 tool: Chuck Henrich's
+    <a href="https://www.chuckhenrich.com/gimp-interactive-luminosity-masks/">Interactive Luminosity Masks</a>,
+    which makes layer masks from 9 presets with a live levels dialog, quick and
+    friendly. The masks it makes are fixed once made; the filter here keeps a mask
+    live, also on a channel, and adds Kuyper's five levels, zones, and saturation
+    and hue ranges.</p>
+  </div>
+</section>
+
+<section id="get-it" class="filter">
+  <h2 class="tutorialtitle"><span class="roman">V</span> Getting it</h2>
+  <div class="text">
+    <p class="status"><b>Release:</b> version 0.1.0 is being prepared (a ready-built
+    package for the native GIMP 3.2 on x86_64 Linux) but is not published yet.
+    Until it is, build from source as below. Watch the
+    <a href="https://github.com/sandbranch/gegl-adjustments/releases">releases page</a>.</p>
+
+    <h3>Requirements</h3>
+    <ul>
+      <li>The native GIMP 3 (3.2; checked with 3.2.8). The GIMP Flatpak is not supported.</li>
+      <li>GEGL development files 0.4.62 or newer, meson, ninja and a C compiler.</li>
+    </ul>
+
+    <h3>Build and install</h3>
+    <p>On Debian and Ubuntu:</p>
+    <pre>sudo apt install gimp libgimp-3.0-dev meson ninja-build</pre>
+    <p>The operations go to <code>~/.local/share/gegl-0.4/plug-ins/gegl-adjustments</code>
+    (a folder of their own, which GEGL also loads), the plug-in to
+    <code>~/.config/GIMP/3.2/plug-ins</code>:</p>
+    <pre>git clone https://github.com/sandbranch/gegl-adjustments
+cd gegl-adjustments
+meson setup build -Dmoduledir=$HOME/.local/share/gegl-0.4/plug-ins \
+  -Dplugindir=$HOME/.config/GIMP/3.2/plug-ins
+ninja -C build install</pre>
+    <p>Restart GIMP after installing. Without <code>-Dplugindir</code> the plug-in
+    is not installed. The same works through
+    <a href="https://github.com/sandbranch/gimp-devtools">gimp-devtools</a>, which
+    finds both folders.</p>
+
+    <h3>On the command line</h3>
+    <p>With the <code>gegl</code> tool (on Debian and Ubuntu the package <code>gegl</code>):</p>
+    <pre>gegl photo.jpg -o graded.jpg -- \
+  adj:selective-color reds-cyan=-30 reds-black=10 method=absolute
+gegl photo.jpg -o bw.jpg -- \
+  adj:black-and-white preset=yellow-filter tint=true</pre>
+
+    <h3>Tested</h3>
+    <p>130 numerical checks (also under AddressSanitizer and UBSan), a crosscheck
+    of Selective Color against FFmpeg's <code>selectivecolor</code> and a Python
+    reference, 78 checks inside the native GIMP 3.2.8 without a window (every
+    precision, grayscale, XCF save and load, the command line, the plug-in), and
+    the dialogs on a Broadway display for the screenshots on this page. None needs
+    the network or a real display. Details in the
+    <a href="https://github.com/sandbranch/gegl-adjustments#tests">README</a>.</p>
+  </div>
+</section>
+
+<section id="lineage" class="filter">
+  <h2 class="tutorialtitle"><span class="roman">VI</span> Lineage and credits</h2>
+  <div class="text">
+    <dl class="credits">
+      <dt>Tony Kuyper</dt>
+      <dd>The luminosity mask method and its Lights, Darks and Midtones series:
+      <a href="https://goodlight.us/writing/luminositymasks/luminositymasks-5.html">goodlight.us tutorial</a> (2006),
+      <a href="https://tonykuyper.wordpress.com/2015/02/28/how-to-make-16-bit-luminosity-masks/">16-bit luminosity masks</a> (2015).</dd>
+      <dt>Cl&eacute;ment B&oelig;sch</dt>
+      <dd>The Selective Color formulas, measured and published at
+      <a href="http://blog.pkh.me/p/22-understanding-selective-coloring-in-adobe-photoshop.html">blog.pkh.me</a>,
+      and FFmpeg's <code>vf_selectivecolor.c</code> (LGPL-2.1+).</dd>
+      <dt>Mark Ransom</dt>
+      <dd>The Black &amp; White formula, <a href="https://stackoverflow.com/a/55233732">Stack Overflow answer 55233732</a>.</dd>
+      <dt>Graphite</dt>
+      <dd>Its <code>selective_color</code> and <code>black_and_white</code> nodes
+      (Apache-2.0) were read; the default tint and the tint test values come from it.</dd>
+      <dt>Todd Marsh</dt>
+      <dd>The <a href="https://toddmarsh.com/luminosity-masks-photoshop-tonal-selection/">Powers series</a> of luminosity masks.</dd>
+      <dt>Chuck Henrich</dt>
+      <dd><a href="https://www.chuckhenrich.com/gimp-interactive-luminosity-masks/">Interactive Luminosity Masks</a>
+      for GIMP 3, a related tool worth knowing.</dd>
+      <dt>W3C</dt>
+      <dd>SetLum and ClipColor of
+      <a href="https://www.w3.org/TR/compositing-1/#blendingnonseparable">Compositing and Blending</a>, used for the tint.</dd>
+    </dl>
+    <p>Photoshop is a trademark of Adobe; its names for these adjustments are used
+    only so that people find them. This project is not affiliated with Adobe.</p>
+    <h3>Licence</h3>
+    <p>LGPL version 3 or later, like GEGL. See
+    <a href="https://github.com/sandbranch/gegl-adjustments/blob/main/COPYING.LESSER">COPYING.LESSER</a>
+    and <a href="https://github.com/sandbranch/gegl-adjustments/blob/main/COPYING">COPYING</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <nav class="tutoriallinks" aria-label="Project">
+    <a href="https://github.com/sandbranch/gegl-adjustments">Source on GitHub</a>
+    <a href="https://github.com/sandbranch/gegl-adjustments/issues">Issues</a>
+    <a href="https://github.com/sandbranch/gegl-adjustments#readme">README</a>
+    <a href="https://github.com/sandbranch">More from sandbranch</a>
+  </nav>
+  <p>gegl-adjustments is part of sandbranch, GIMP 3 plug-ins and GEGL filters.</p>
+</footer>
+
+</body>
+</html>

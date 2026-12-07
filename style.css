@@ -1,0 +1,259 @@
+/* gegl-adjustments project page.
+   A slate banner and matted prints after the photographers' tutorial pages
+   luminosity masks come from; a measured, monospaced ledger for the numbers;
+   the margins in Black & White's default tint, #e1d3b3. */
+
+:root {
+  --slate: #50565d;
+  --slate-ink: #dcdcdc;
+  --tint: #e1d3b3;
+  --paper: #fbf9f4;
+  --ink: #1c1c1c;
+  --soft: #4a4a4a;
+  --mat: #dcdcdc;
+  --rule: #a9a9a9;
+  --link: #2f4a5e;
+  --c: #007a99;
+  --m: #b0006a;
+  --y: #8a6d00;
+  --k: #1c1c1c;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", P052, "Book Antiqua", Georgia, serif;
+  --mono: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--tint); }
+
+body {
+  margin: 0 auto;
+  max-width: 1040px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  line-height: 1.6;
+  border-left: 1px solid #b9ab8a;
+  border-right: 1px solid #b9ab8a;
+}
+
+a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: #000; background: var(--tint); }
+
+code, pre, var { font-family: var(--mono); font-size: 0.86em; }
+var { font-style: normal; font-weight: bold; }
+code { background: #eeebe3; padding: 0 3px; }
+
+/* Banner: slate, a letterspaced italic name, a thin rule, lowercase links */
+
+.banner {
+  background: var(--slate);
+  color: var(--slate-ink);
+  padding: 1.6rem 0 0;
+}
+.banner .name {
+  margin: 0;
+  font-style: italic;
+  font-size: clamp(1.25rem, 4.2vw, 2.1rem);
+  padding-left: 3%;
+  letter-spacing: 0.04em;
+}
+.banner .second {
+  margin: 0.2rem 0 0;
+  font-style: italic;
+  padding-left: 5%;
+}
+.banner hr {
+  width: 90%;
+  margin: 0.9rem 0 0.7rem 1%;
+  border: 0;
+  border-top: 1px solid var(--slate-ink);
+}
+.banner .links {
+  padding: 0 1rem 1.1rem 6%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.4rem;
+}
+.banner .links a { color: #e8e8e8; text-decoration: none; }
+.banner .links a:hover { color: #fff; background: none; text-decoration: underline; }
+
+/* An eleven-step wedge, black to white, under the banner */
+.wedge { display: flex; height: 14px; }
+.wedge i { flex: 1; }
+.wedge i:nth-child(1) { background: rgb(0,0,0); }
+.wedge i:nth-child(2) { background: rgb(26,26,26); }
+.wedge i:nth-child(3) { background: rgb(51,51,51); }
+.wedge i:nth-child(4) { background: rgb(76,76,76); }
+.wedge i:nth-child(5) { background: rgb(102,102,102); }
+.wedge i:nth-child(6) { background: rgb(128,128,128); }
+.wedge i:nth-child(7) { background: rgb(153,153,153); }
+.wedge i:nth-child(8) { background: rgb(178,178,178); }
+.wedge i:nth-child(9) { background: rgb(204,204,204); }
+.wedge i:nth-child(10) { background: rgb(230,230,230); }
+.wedge i:nth-child(11) { background: rgb(255,255,255); }
+
+main { padding: 1rem 7% 2rem 7%; }
+
+section { margin: 0 0 3.2rem; }
+
+.text { max-width: 44rem; margin: 0 auto; }
+
+.lede { font-size: 1.2rem; }
+
+h2.tutorialtitle {
+  text-align: center;
+  font-weight: normal;
+  font-style: italic;
+  font-size: 1.75rem;
+  margin: 2.4rem 0 1.4rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.6rem;
+}
+.roman {
+  display: block;
+  font-style: normal;
+  font-size: 0.8rem;
+  letter-spacing: 0.4em;
+  color: var(--soft);
+}
+h3 {
+  font-style: italic;
+  font-weight: normal;
+  font-size: 1.3rem;
+  margin: 2rem 0 0.4rem;
+}
+
+/* Matted prints: a gray mat with a black hairline, a white inner frame */
+
+.plate { margin: 1.6rem auto; }
+.plate .mat {
+  border: 1px solid #000;
+  background: var(--mat);
+  padding: clamp(10px, 3vw, 29px);
+}
+.plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  background: #fff;
+  padding: clamp(3px, 0.7vw, 6px);
+}
+.plate figcaption {
+  font-style: italic;
+  color: var(--soft);
+  text-align: center;
+  margin-top: 0.5rem;
+  font-size: 0.98rem;
+}
+.plate .no {
+  font-style: normal;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-right: 0.6em;
+}
+.plate.small { max-width: 34rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+.pair .plate { margin: 1rem 0; }
+
+.opening .plate.wide { margin-top: 1.2rem; }
+
+.aside-plate { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2rem; align-items: start; }
+.aside-plate h2.tutorialtitle { text-align: left; margin-top: 1rem; }
+.aside-plate .plate { margin-top: 1.4rem; }
+
+ul.four { padding-left: 0; list-style: none; }
+ul.four li { margin: 0 0 0.9rem; padding-left: 1rem; border-left: 3px solid var(--tint); }
+ul.four li a { font-weight: bold; }
+ul.four li code { display: inline-block; margin: 0 0.3em; }
+
+/* The ledger: measured numbers in monospace */
+
+table.ledger {
+  border-collapse: collapse;
+  margin: 1.2rem auto 1.6rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  max-width: 44rem;
+  width: 100%;
+}
+.ledger th { background: #3f4449; color: #eee; font-weight: normal; text-align: left; }
+.ledger th, .ledger td { border: 1px solid var(--rule); padding: 5px 8px; vertical-align: top; }
+.ledger td { background: #f2efe8; }
+.ledger td code { background: none; padding: 0; }
+
+pre {
+  background: #2b2f33;
+  color: #e6e6e6;
+  padding: 0.8rem 1rem;
+  overflow-x: auto;
+  line-height: 1.45;
+  border-left: 4px solid var(--slate);
+}
+pre.formula { background: #f2efe8; color: var(--ink); border-left-color: var(--tint); }
+
+.ink { font-weight: bold; }
+.ink.c { color: var(--c); }
+.ink.m { color: var(--m); }
+.ink.y { color: var(--y); }
+.ink.k { color: var(--k); }
+
+.note { border-left: 3px solid var(--slate); padding-left: 0.9rem; }
+.status {
+  background: #f2efe8;
+  border: 1px solid #000;
+  outline: 6px solid var(--mat);
+  padding: 0.8rem 1rem;
+  margin: 0.5rem 6px 1.5rem;
+}
+
+/* The mask chart: each cell painted with the mask's value as a gray */
+
+.chartwrap { margin: 1.6rem 0; overflow-x: auto; }
+table.chart {
+  border-collapse: collapse;
+  margin: 0 auto;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  border: 1px solid #000;
+}
+.chart th { font-weight: normal; padding: 3px 6px; background: var(--paper); }
+.chart thead th { text-align: center; line-height: 1.2; border-bottom: 1px solid #000; }
+.chart thead th span { display: block; color: var(--soft); font-size: 0.9em; }
+.chart tbody th { text-align: right; white-space: nowrap; font-family: var(--serif); font-style: italic; font-size: 0.95rem; }
+.chart td { width: 3.4rem; height: 1.9rem; text-align: center; }
+.chart tbody tr:nth-child(5n) td, .chart tbody tr:nth-child(5n) th { border-bottom: 1px solid var(--paper); }
+.chartwrap figcaption { text-align: center; font-style: italic; color: var(--soft); font-size: 0.95rem; margin: 0.6rem auto 0; max-width: 44rem; }
+
+dl.credits dt { font-weight: bold; margin-top: 0.8rem; }
+dl.credits dd { margin: 0.1rem 0 0 1.4rem; }
+
+/* Footer: the slate link box of the old tutorial pages */
+
+footer { padding: 0 7% 2rem; text-align: center; color: var(--soft); font-size: 0.95rem; }
+.tutoriallinks {
+  background: var(--slate);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.6rem;
+  padding: 0.9rem 1rem;
+  border: 3px solid #000;
+}
+.tutoriallinks a { color: #f0f0f0; text-decoration: none; }
+.tutoriallinks a:hover { background: none; text-decoration: underline; color: #fff; }
+
+@media (max-width: 760px) {
+  body { font-size: 1rem; border: 0; }
+  main { padding: 0.5rem 4.5% 1.5rem; }
+  .aside-plate, .pair { grid-template-columns: 1fr; gap: 0; }
+  .aside-plate h2.tutorialtitle { text-align: center; }
+  .chart td { width: auto; min-width: 1.6rem; height: 1.6rem; font-size: 0; }
+  .chart tbody th { font-size: 0.78rem; padding: 2px 4px; }
+  .chart thead th { padding: 2px 1px; font-size: 0.62rem; }
+  .chart thead th span { display: none; }
+  .ledger th, .ledger td { padding: 4px 5px; }
+  pre { font-size: 0.74rem; padding: 0.7rem; }
+}
