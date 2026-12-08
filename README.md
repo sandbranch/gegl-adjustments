@@ -22,7 +22,7 @@ words so that people find them:
 And a small plug-in, **Colors > Create Luminosity Masks**, that makes the
 standard set of mask channels.
 
-![Selective Color in split view: Blues with cyan +50 % and black +40 %](docs/selective-color.png)
+![Selective Color in split view on a lake under a blue sky: Blues with cyan +50 % and black +40 %](docs/selective-color.png)
 
 It is LGPL-3.0-or-later, like GEGL, so that the operations can be offered
 upstream to GEGL together (as `gegl:selective-color` and so on).
@@ -118,7 +118,7 @@ not compared with Photoshop itself here.
 
 ### Black & White
 
-![Black & White with the Red filter preset and Photoshop's default tint](docs/black-and-white.png)
+![Black & White on Kirkgate Market with the Red filter preset and Photoshop's default tint](docs/black-and-white.png)
 
 **Reds**, **Yellows**, **Greens**, **Cyans**, **Blues** and **Magentas**
 go from -200 to +300 %, with Photoshop's defaults 40, 60, 40, 60, 20 and
@@ -178,7 +178,7 @@ dialog saves and loads slider settings.
 
 ### Blend If
 
-![Blend If with the gray black slider split: the dark parts fade out](docs/blend-if.png)
+![Blend If on a lake at sunset with the gray black slider split: the dark trees and water fade out](docs/blend-if.png)
 
 **Blend If** chooses whose sliders the dialog shows: Gray, Red, Green or
 Blue; all four apply, and their factors multiply the pixel's alpha. Each
@@ -210,7 +210,7 @@ mask.
 
 ### Luminosity Mask
 
-![Midtones 2 as a gray image](docs/luminosity-mask.png)
+![Midtones 2 of a mountain lake as a gray image](docs/luminosity-mask.png)
 
 **Mask**: Lights, Darks, Midtones (each with a **Level** of 1 to 5), a
 tonal range (zone), a saturation range or a hue range. With L the
@@ -409,7 +409,9 @@ changed.
   line (the package `gegl`).
 - `tests/gui/shots.sh`: the dialogs in GIMP on a Broadway display with a
   headless Chrome, the screenshots in docs/, and the live filter on a
-  channel through an XCF.
+  channel through an XCF. The filters are shown on four CC0 photos from
+  Wikimedia Commons that tests/images/fetch.py downloads
+  (tests/images/README.md).
 - `tests/bench.sh`: times on a 24 megapixel image.
 
 ## Speed
@@ -437,3 +439,13 @@ Selective Color and Blend If pass the image through (0.001 s).
 ## Licence
 
 LGPL version 3 or later, see COPYING.LESSER and COPYING.
+
+The photos in the screenshots are CC0, from Wikimedia Commons:
+[Blue Mesa Landscape](https://commons.wikimedia.org/wiki/File:Blue_Mesa_Landscape.jpg)
+by Mshuang2 (Selective Color),
+[Kirkgate Market 02](https://commons.wikimedia.org/wiki/File:Kirkgate_Market_02.jpg)
+by Immanuel Giel (Black & White),
+[A lake at sunset with silhouette](https://commons.wikimedia.org/wiki/File:A_lake_at_sunset_with_silhouette.jpg)
+by Geodeakgol (Blend If) and
+[Karakul lake](https://commons.wikimedia.org/wiki/File:Gutman_Karakul_lake.jpg)
+by Caroline Gutman (Luminosity Mask).

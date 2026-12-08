@@ -1,0 +1,38 @@
+[
+ {
+  "file": "blue-mesa.jpg",
+  "title": "File:Blue Mesa Landscape.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Blue_Mesa_Landscape.jpg",
+  "license": "CC0",
+  "author": "Mshuang2",
+  "size": "4374x3280",
+  "used_for": "Selective Color (blue sky and the sky in the water)"
+ },
+ {
+  "file": "kirkgate-market.jpg",
+  "title": "File:Kirkgate Market 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kirkgate_Market_02.jpg",
+  "license": "CC0",
+  "author": "Immanuel Giel",
+  "size": "3072x2304",
+  "used_for": "Black & White (blue sky, sandstone), as in the presets example on the project page"
+ },
+ {
+  "file": "lake-sunset.jpg",
+  "title": "File:A lake at sunset with silhouette.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_lake_at_sunset_with_silhouette.jpg",
+  "license": "CC0",
+  "author": "Geodeakgol",
+  "size": "2592x1936",
+  "used_for": "Blend If (bright sky, dark trees and water)"
+ },
+ {
+  "file": "karakul-lake.jpg",
+  "title": "File:Gutman Karakul lake.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gutman_Karakul_lake.jpg",
+  "license": "CC0 (Unsplash's license of 2013, LicenseReview on Commons)",
+  "author": "Caroline Gutman",
+  "size": "3264x2448",
+  "used_for": "Luminosity Mask (snow, clouds, dark slopes, the lake)"
+ }
+]

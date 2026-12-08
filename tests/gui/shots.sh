@@ -3,7 +3,9 @@
 # headless Chrome, for the screenshots in docs/: the Colors menu,
 # Selective Color (Blues, split view), Black & White (the preset list,
 # then Red filter with Tint), Blend If (split black slider), Luminosity
-# Mask (Midtones), Create Luminosity Masks and the channels it makes;
+# Mask (Midtones), Create Luminosity Masks and the channels it makes,
+# the filters on CC0 photos of tests/images (tests/images/fetch.py;
+# without them on a generated picture);
 # and the Luminosity Mask applied from the menu to a channel with OK,
 # the image saved, and the XCF checked in headless GIMP: the channel
 # keeps the filter, live. Run tests/gimp-check.sh first (it puts the
@@ -21,6 +23,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=SCRIPTDIR/common.sh
 . "$here/common.sh"
 docs=$top/docs
+images=$top/tests/images
 mkdir -p "$docs"
 status=0
 pass () { echo "PASS  gui_$1"; }
@@ -84,7 +87,23 @@ session () {
     name=$1
     ADJ_GUI_MODE=layer
     [ "$name" = channel ] && ADJ_GUI_MODE=channel
-    export ADJ_GUI_MODE
+    # the photo: a blue sky (and its reflection) for Selective Color's
+    # Blues; a blue sky over sandstone for Black & White, as in the
+    # presets example on the project page; a bright sky over dark trees
+    # and water for Blend If; snow, clouds and dark slopes for the
+    # Luminosity Mask
+    case $name in
+        sc) ADJ_GUI_PHOTO=$images/blue-mesa.jpg ;;
+        bw) ADJ_GUI_PHOTO=$images/kirkgate-market.jpg ;;
+        bi) ADJ_GUI_PHOTO=$images/lake-sunset.jpg ;;
+        lm) ADJ_GUI_PHOTO=$images/karakul-lake.jpg ;;
+        *) ADJ_GUI_PHOTO= ;;
+    esac
+    if [ -n "$ADJ_GUI_PHOTO" ] && [ ! -f "$ADJ_GUI_PHOTO" ]; then
+        echo "NOTE  gui_$name: no $ADJ_GUI_PHOTO (tests/images/fetch.py), a generated picture instead"
+        ADJ_GUI_PHOTO=
+    fi
+    export ADJ_GUI_MODE ADJ_GUI_PHOTO
     tries=0
     until start_gimp "$name"; do
         stop_all

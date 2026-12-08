@@ -1,6 +1,8 @@
-# Runs inside GIMP on a Broadway display (tests/gui/start.sh). Makes a
-# generated picture (sky, hills, a red roof, a gray wall, highlights and
-# shadows: no photo), shows it in a window and, with ADJ_GUI_MODE:
+# Runs inside GIMP on a Broadway display (tests/gui/start.sh). Opens the
+# photo ADJ_GUI_PHOTO (a CC0 photo of tests/images), scaled to 640
+# pixels across, or without it makes a generated picture (sky, hills, a
+# red roof, a gray wall, highlights and shadows), shows it in a window
+# and, with ADJ_GUI_MODE:
 #
 #   layer    the layer is selected (for the filters on a layer)
 #   channel  a channel "Lights" is added with the picture's gray and
@@ -24,6 +26,7 @@ from gi.repository import Gimp, Gegl, Gio  # noqa: E402
 
 out = os.environ['ADJ_GUI_OUT']
 mode = os.environ.get('ADJ_GUI_MODE', 'layer')
+photo = os.environ.get('ADJ_GUI_PHOTO', '')
 W, H = 640, 420
 
 
@@ -58,16 +61,28 @@ def picture():
     return a
 
 
-image = Gimp.Image.new(W, H, Gimp.ImageBaseType.RGB)
-layer = Gimp.Layer.new(image, 'picture', W, H, Gimp.ImageType.RGBA_IMAGE, 100,
-                       Gimp.LayerMode.NORMAL)
-image.insert_layer(layer, None, 0)
-rect = Gegl.Rectangle.new(0, 0, W, H)
-data = picture()
-buf = layer.get_buffer()
-buf.set(rect, "R'G'B'A float", data.tobytes())
-buf.flush()
-layer.update(0, 0, W, H)
+if photo and os.path.exists(photo):
+    image = Gimp.file_load(Gimp.RunMode.NONINTERACTIVE, Gio.File.new_for_path(photo))
+    image.scale(W, round(image.get_height() * W / image.get_width()))
+    H = image.get_height()
+    layer = image.get_layers()[0]
+    # an alpha channel, as the generated picture has: the filters'
+    # dialogs then have the same rows at the same places
+    layer.add_alpha()
+    rect = Gegl.Rectangle.new(0, 0, W, H)
+    data = array.array('f')
+    data.frombytes(layer.get_buffer().get(rect, 1.0, "R'G'B'A float", Gegl.AbyssPolicy.NONE))
+else:
+    image = Gimp.Image.new(W, H, Gimp.ImageBaseType.RGB)
+    layer = Gimp.Layer.new(image, 'picture', W, H, Gimp.ImageType.RGBA_IMAGE, 100,
+                           Gimp.LayerMode.NORMAL)
+    image.insert_layer(layer, None, 0)
+    rect = Gegl.Rectangle.new(0, 0, W, H)
+    data = picture()
+    buf = layer.get_buffer()
+    buf.set(rect, "R'G'B'A float", data.tobytes())
+    buf.flush()
+    layer.update(0, 0, W, H)
 if mode == 'channel':
     ch = Gimp.Channel.new(image, 'Lights', W, H, 50.0, Gegl.Color.new('black'))
     image.insert_channel(ch, None, 0)
