@@ -305,10 +305,19 @@ m = 1 for Absolute, m = 1 - v for Relative</pre>
 <section id="get-it" class="filter">
   <h2 class="tutorialtitle"><span class="roman">V</span> Getting it</h2>
   <div class="text">
-    <p class="status"><b>Release:</b> version 0.1.0 is being prepared (a ready-built
-    package for the native GIMP 3.2 on x86_64 Linux) but is not published yet.
-    Until it is, build from source as below. Watch the
-    <a href="https://github.com/sandbranch/gegl-adjustments/releases">releases page</a>.</p>
+    <h3>Download</h3>
+    <p>Version 0.1.0:
+    <a href="https://github.com/sandbranch/gegl-adjustments/releases/download/v0.1.0/gegl-adjustments-0.1.0-linux-x86_64.tar.gz"><code>gegl-adjustments-0.1.0-linux-x86_64.tar.gz</code></a>
+    (<a href="https://github.com/sandbranch/gegl-adjustments/releases/download/v0.1.0/SHA256SUMS">SHA256SUMS</a>,
+    <a href="https://github.com/sandbranch/gegl-adjustments/releases/tag/v0.1.0">release notes</a>).
+    Extract it into your home folder and restart GIMP:</p>
+    <pre>tar -xzf gegl-adjustments-0.1.0-linux-x86_64.tar.gz -C ~</pre>
+    <p>That puts the operations in <code>~/.local/share/gegl-0.4/plug-ins/gegl-adjustments/</code>
+    and the plug-in in <code>~/.config/GIMP/3.2/plug-ins/luminosity-masks/</code>;
+    <code>INSTALL.txt</code> in each says how to uninstall.</p>
+    <p class="status">Built on Ubuntu 26.04.1 LTS (x86_64) against GIMP 3.2.8 and
+    GEGL 0.4.72, for the native GIMP (not the Flatpak or Snap), and checked only
+    there. On other systems, build from source as below.</p>
 
     <h3>Requirements</h3>
     <ul>
